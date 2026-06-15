@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои бронирования - Хостел "Уют"</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        /* Контейнер */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Карточка */
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+
+        /* Шапка */
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 30px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo h1 {
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 28px;
+        }
+
+        .logo span {
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 24px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Основной контент */
+        .content {
+            padding: 35px;
+        }
+
+        /* Кнопка нового бронирования */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 14px 28px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Статистика */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-card i {
+            font-size: 32px;
+            color: #667eea;
+            margin-bottom: 12px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        /* Таблица */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th {
+            text-align: left;
+            padding: 16px 20px;
+            background: #f1f5f9;
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        /* Бейджи статусов */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-new { background: #fef3c7; color: #d97706; }
+        .status-confirmed { background: #dbeafe; color: #2563eb; }
+        .status-checked-in { background: #dcfce7; color: #16a34a; }
+        .status-checked-out { background: #e2e8f0; color: #475569; }
+        .status-cancelled { background: #fee2e2; color: #dc2626; }
+
+        /* Пустое состояние */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .empty-state i {
+            font-size: 70px;
+            color: #cbd5e1;
+            margin-bottom: 20px;
+        }
+
+        .empty-state p {
+            color: #64748b;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 14px 24px;
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            border-left: 4px solid #10b981;
+        }
+
+        .notification.error {
+            border-left: 4px solid #ef4444;
+        }
+
+        /* Номер койки жирный */
+        .bed-number {
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 20px; }
+            .header { padding: 20px; }
+            .content { padding: 20px; }
+            th, td { padding: 12px 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <!-- Шапка -->
+            <div class="header">
+                <div class="logo">
+                    <i class="fas fa-bed"></i>
+                    <h1>Хостел <span>"Уют"</span></h1>
+                </div>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </button>
+            </div>
+
+            <!-- Контент -->
+            <div class="content">
+                <button class="btn-primary" onclick="window.location.href='create_application.html'">
+                    <i class="fas fa-plus-circle"></i> Новое бронирование
+                </button>
+
+                <!-- Блок статистики -->
+                <div id="statsContainer" class="stats-grid"></div>
+
+                <!-- Таблица бронирований -->
+                <div id="tableContainer" class="table-wrapper"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Функция загрузки бронирований
+        async function loadApplications() {
+            const userId = sessionStorage.getItem('user_id');
+            
+            // Проверка авторизации
+            if (!userId) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/applications/my?user_id=${userId}`);
+                
+                if (!response.ok) {
+                    throw new Error('Ошибка загрузки');
+                }
+                
+                const applications = await response.json();
+                
+                // Обновляем статистику и таблицу
+                updateStats(applications);
+                updateTable(applications);
+                
+            } catch (error) {
+                console.error('Ошибка:', error);
+                document.getElementById('tableContainer').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Ошибка загрузки данных</p>
+                        <button class="btn-primary" onclick="loadApplications()" style="margin-top: 10px;">
+                            <i class="fas fa-sync-alt"></i> Попробовать снова
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // Обновление статистики
+        function updateStats(applications) {
+            const statsContainer = document.getElementById('statsContainer');
+            
+            if (!applications.length) {
+                statsContainer.innerHTML = '';
+                return;
+            }
+            
+            const total = applications.length;
+            const active = applications.filter(a => 
+                a.status === 'Новая' || a.status === 'Подтверждена' || a.status === 'Заселен'
+            ).length;
+            const completed = applications.filter(a => 
+                a.status === 'Выселен'
+            ).length;
+            
+            statsContainer.innerHTML = `
+                <div class="stat-card">
+                    <i class="fas fa-calendar-alt"></i>
+                    <div class="stat-number">${total}</div>
+                    <div class="stat-label">Всего бронирований</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-clock"></i>
+                    <div class="stat-number">${active}</div>
+                    <div class="stat-label">Активных</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="stat-number">${completed}</div>
+                    <div class="stat-label">Завершено</div>
+                </div>
+            `;
+        }
+
+        // Обновление таблицы
+        function updateTable(applications) {
+            const tableContainer = document.getElementById('tableContainer');
+            
+            if (!applications.length) {
+                tableContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-plus"></i>
+                        <p>У вас пока нет бронирований</p>
+                        <button class="btn-primary" onclick="window.location.href='create_application.html'">
+                            <i class="fas fa-plus"></i> Забронировать сейчас
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Определяем класс статуса
+            function getStatusClass(status) {
+                const map = {
+                    'Новая': 'status-new',
+                    'Подтверждена': 'status-confirmed',
+                    'Заселен': 'status-checked-in',
+                    'Выселен': 'status-checked-out',
+                    'Отменена': 'status-cancelled'
+                };
+                return map[status] || 'status-new';
+            }
+            
+            // Форматируем дату
+            function formatDate(dateStr) {
+                if (!dateStr) return '—';
+                const parts = dateStr.split('-');
+                if (parts.length === 3) {
+                    return `${parts[2]}.${parts[1]}.${parts[0]}`;
+                }
+                return dateStr;
+            }
+            
+            let tableHtml = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-bed"></i> Койка</th>
+                            <th><i class="fas fa-calendar-plus"></i> Заезд</th>
+                            <th><i class="fas fa-calendar-minus"></i> Выезд</th>
+                            <th><i class="fas fa-users"></i> Гостей</th>
+                            <th><i class="fas fa-credit-card"></i> Оплата</th>
+                            <th><i class="fas fa-chart-line"></i> Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            for (let app of applications) {
+                tableHtml += `
+                    <tr>
+                        <td><span class="bed-number">${escapeHtml(app.bed_number) || '—'}</span></td>
+                        <td>${formatDate(app.check_in_date)}</td>
+                        <td>${formatDate(app.check_out_date)}</td>
+                        <td>${app.guests_count || 1}</td>
+                        <td>${escapeHtml(app.payment_method) || '—'}</td>
+                        <td><span class="status-badge ${getStatusClass(app.status)}">${escapeHtml(app.status)}</span></td>
+                    </tr>
+                `;
+            }
+            
+            tableHtml += `
+                    </tbody>
+                </table>
+            `;
+            
+            tableContainer.innerHTML = tableHtml;
+        }
+        
+        // Защита от XSS
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Выход из системы
+        function logout() {
+            sessionStorage.clear();
+            showNotification('Вы вышли из системы', 'success');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 500);
+        }
+
+        // Уведомления
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${message}`;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 10);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Загружаем данные при загрузке страницы
+        document.addEventListener('DOMContentLoaded', loadApplications);
+    </script>
+</body>
+</html>

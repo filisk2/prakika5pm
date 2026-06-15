@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новое бронирование - Хостел "Уют"</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 580px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 28px 32px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .header h1 i {
+            margin-right: 12px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .content {
+            padding: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 14px;
+        }
+
+        label i {
+            color: #667eea;
+            margin-right: 8px;
+            width: 20px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 32px;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            background: #f1f5f9;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 40px;
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 14px 24px;
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            max-width: 350px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            border-left: 4px solid #10b981;
+            color: #065f46;
+        }
+
+        .notification.success i {
+            color: #10b981;
+        }
+
+        .notification.error {
+            border-left: 4px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .notification.error i {
+            color: #ef4444;
+        }
+
+        .info-box {
+            background: #f0f9ff;
+            padding: 14px 18px;
+            border-radius: 16px;
+            font-size: 13px;
+            color: #0369a1;
+            margin-top: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .info-box i {
+            font-size: 20px;
+        }
+
+        .info-box a {
+            color: #0369a1;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        @media (max-width: 520px) {
+            .content { padding: 24px; }
+            .btn-group { flex-direction: column; }
+            .header { padding: 20px; }
+            .header h1 { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1><i class="fas fa-bed"></i> Забронировать койку</h1>
+                <p>Заполните форму для бронирования места в хостеле</p>
+            </div>
+            <div class="content">
+                <div class="form-group">
+                    <label><i class="fas fa-bed"></i> Номер койки</label>
+                    <input type="text" id="bed_number" placeholder="Например: 1A, 2B, 3C" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-calendar-plus"></i> Дата заезда</label>
+                    <input type="date" id="check_in_date">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-calendar-minus"></i> Дата выезда</label>
+                    <input type="date" id="check_out_date">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-users"></i> Количество гостей</label>
+                    <input type="number" id="guests_count" min="1" max="10" value="1">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-credit-card"></i> Способ оплаты</label>
+                    <select id="payment_method_id">
+                        <option value="1">💰 Наличные</option>
+                        <option value="2">💳 Карта онлайн</option>
+                        <option value="3">🏨 Карта в хостеле</option>
+                    </select>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn-secondary" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i> Назад
+                    </button>
+                    <button class="btn-primary" id="submitBtn" onclick="createBooking()">
+                        <i class="fas fa-check-circle"></i> Забронировать
+                    </button>
+                </div>
+
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Выезд должен быть позже заезда. После бронирования статус будет "Новая".</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Устанавливаем минимальные даты (сегодня и завтра)
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        const todayStr = today.toISOString().split('T')[0];
+        const tomorrowStr = tomorrow.toISOString().split('T')[0];
+        
+        document.getElementById('check_in_date').min = todayStr;
+        document.getElementById('check_out_date').min = tomorrowStr;
+        
+        // Устанавливаем значения по умолчанию
+        document.getElementById('check_in_date').value = todayStr;
+        document.getElementById('check_out_date').value = tomorrowStr;
+
+        // Функция создания бронирования
+        async function createBooking() {
+            // Получаем данные
+            const user_id = sessionStorage.getItem('user_id');
+            const bed_number = document.getElementById('bed_number').value.trim();
+            const check_in_date = document.getElementById('check_in_date').value;
+            const check_out_date = document.getElementById('check_out_date').value;
+            const guests_count = document.getElementById('guests_count').value;
+            const payment_method_id = document.getElementById('payment_method_id').value;
+
+            // Проверка авторизации
+            if (!user_id) {
+                showNotification('Пожалуйста, войдите в систему', 'error');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+                return;
+            }
+
+            // Валидация полей
+            if (!bed_number) {
+                showNotification('Введите номер койки', 'error');
+                return;
+            }
+
+            if (!check_in_date) {
+                showNotification('Выберите дату заезда', 'error');
+                return;
+            }
+
+            if (!check_out_date) {
+                showNotification('Выберите дату выезда', 'error');
+                return;
+            }
+
+            if (check_in_date >= check_out_date) {
+                showNotification('Дата выезда должна быть позже даты заезда!', 'error');
+                return;
+            }
+
+            if (!guests_count || guests_count < 1) {
+                showNotification('Укажите количество гостей (минимум 1)', 'error');
+                return;
+            }
+
+            // Блокируем кнопку, чтобы не было двойной отправки
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Бронирование...';
+
+            try {
+                const response = await fetch('/api/applications', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_id: parseInt(user_id),
+                        bed_number: bed_number,
+                        check_in_date: check_in_date,
+                        check_out_date: check_out_date,
+                        guests_count: parseInt(guests_count),
+                        payment_method_id: parseInt(payment_method_id)
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    showNotification('Бронирование успешно создано! 🎉', 'success');
+                    // Перенаправляем через 1.5 секунды
+                    setTimeout(() => {
+                        window.location.href = 'applications.html';
+                    }, 1500);
+                } else {
+                    showNotification(data.error || 'Ошибка при создании бронирования', 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-check-circle"></i> Забронировать';
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                showNotification('Ошибка соединения с сервером', 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-check-circle"></i> Забронировать';
+            }
+        }
+
+        // Функция возврата на предыдущую страницу
+        function goBack() {
+            window.location.href = 'applications.html';
+        }
+
+        // Функция уведомлений
+        function showNotification(message, type) {
+            // Удаляем старые уведомления
+            const oldNotifications = document.querySelectorAll('.notification');
+            oldNotifications.forEach(n => n.remove());
+
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            notification.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
+            document.body.appendChild(notification);
+
+            setTimeout(() => notification.classList.add('show'), 10);
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Обработка Enter
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                createBooking();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Хостел "Уют" - Бронирование койко-мест</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <div class="main-wrapper">
+        <div class="glass-card">
+            <div class="brand">
+                <i class="fas fa-bed"></i>
+                <h1>Хостел <span class="highlight">"Уют"</span></h1>
+                <p>Система бронирования койко-мест</p>
+            </div>
+
+            <!-- Табы переключения -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('login')">
+                    <i class="fas fa-sign-in-alt"></i> Вход
+                </button>
+                <button class="tab-btn" onclick="switchTab('register')">
+                    <i class="fas fa-user-plus"></i> Регистрация
+                </button>
+            </div>
+
+            <!-- Форма входа -->
+            <div id="login-form" class="form-container active">
+                <h2><i class="fas fa-key"></i> Добро пожаловать!</h2>
+                <div class="input-group">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" id="login_username" placeholder="Логин" autocomplete="username">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="login_password" placeholder="Пароль" autocomplete="current-password">
+                </div>
+                <button class="btn-primary" onclick="login()">
+                    <i class="fas fa-arrow-right"></i> Войти
+                </button>
+                <div class="demo-accounts">
+                    <p><i class="fas fa-info-circle"></i> Тестовые аккаунты:</p>
+                    <div class="demo-badge" onclick="fillDemo('admin', 'adminpass')">
+                        <i class="fas fa-user-shield"></i> admin / adminpass
+                    </div>
+                    <div class="demo-badge" onclick="fillDemo('testuser', 'userpass')">
+                        <i class="fas fa-user"></i> testuser / userpass
+                    </div>
+                </div>
+            </div>
+
+            <!-- Форма регистрации -->
+            <div id="register-form" class="form-container">
+                <h2><i class="fas fa-user-plus"></i> Создать аккаунт</h2>
+                <div class="input-group">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" id="reg_login" placeholder="Логин (латиница/цифры, мин 6 символов)">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="reg_password" placeholder="Пароль (мин 8 символов)">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-user-circle input-icon"></i>
+                    <input type="text" id="reg_fullname" placeholder="ФИО">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-phone input-icon"></i>
+                    <input type="tel" id="reg_phone" placeholder="Телефон (8(XXX)XXX-XX-XX)">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" id="reg_email" placeholder="Email">
+                </div>
+                <button class="btn-primary" onclick="register()">
+                    <i class="fas fa-check-circle"></i> Зарегистрироваться
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Переключение между вкладками
+        function switchTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const tabs = document.querySelectorAll('.tab-btn');
+
+            if (tab === 'login') {
+                loginForm.classList.add('active');
+                registerForm.classList.remove('active');
+                tabs[0].classList.add('active');
+                tabs[1].classList.remove('active');
+            } else {
+                loginForm.classList.remove('active');
+                registerForm.classList.add('active');
+                tabs[0].classList.remove('active');
+                tabs[1].classList.add('active');
+            }
+        }
+
+        // Автоматическое заполнение тестовых данных
+        function fillDemo(login, password) {
+            document.getElementById('login_username').value = login;
+            document.getElementById('login_password').value = password;
+            // Небольшая анимация подсветки
+            const inputs = document.querySelectorAll('#login-form input');
+            inputs.forEach(input => {
+                input.style.transition = '0.3s';
+                input.style.backgroundColor = '#e8f0fe';
+                setTimeout(() => input.style.backgroundColor = '', 500);
+            });
+        }
+
+        // Функция входа
+        async function login() {
+            const login = document.getElementById('login_username').value;
+            const password = document.getElementById('login_password').value;
+
+            if (!login || !password) {
+                showNotification('Заполните все поля!', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ login, password })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    sessionStorage.setItem('user_id', data.user_id);
+                    sessionStorage.setItem('role_id', data.role_id);
+                    showNotification('Вход выполнен успешно!', 'success');
+                    setTimeout(() => {
+                        if (data.role_id === 2) window.location.href = 'admin.html';
+                        else window.location.href = 'applications.html';
+                    }, 1000);
+                } else {
+                    const error = await res.json();
+                    showNotification(error.error || 'Ошибка входа', 'error');
+                }
+            } catch (err) {
+                showNotification('Ошибка сервера', 'error');
+            }
+        }
+
+        // Функция регистрации
+        async function register() {
+            const login = document.getElementById('reg_login').value;
+            const password = document.getElementById('reg_password').value;
+            const full_name = document.getElementById('reg_fullname').value;
+            const phone = document.getElementById('reg_phone').value;
+            const email = document.getElementById('reg_email').value;
+
+            if (!login || !password || !full_name || !phone || !email) {
+                showNotification('Заполните все поля!', 'error');
+                return;
+            }
+
+            // Простая валидация на фронте
+            if (!/^[A-Za-z0-9]{6,}$/.test(login)) {
+                showNotification('Логин: только латиница/цифры, мин 6 символов', 'error');
+                return;
+            }
+            if (password.length < 8) {
+                showNotification('Пароль должен быть не менее 8 символов', 'error');
+                return;
+            }
+            if (!/^8\(\d{3}\)\d{3}-\d{2}-\d{2}$/.test(phone)) {
+                showNotification('Телефон в формате 8(XXX)XXX-XX-XX', 'error');
+                return;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showNotification('Некорректный email', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ login, password, full_name, phone, email })
+                });
+
+                if (res.ok) {
+                    showNotification('Регистрация успешна! Теперь войдите.', 'success');
+                    setTimeout(() => {
+                        switchTab('login');
+                        document.getElementById('login_username').value = login;
+                        document.getElementById('login_password').value = '';
+                    }, 1500);
+                } else {
+                    const error = await res.json();
+                    showNotification(error.error || 'Ошибка регистрации', 'error');
+                }
+            } catch (err) {
+                showNotification('Ошибка сервера', 'error');
+            }
+        }
+
+        // Уведомления (красивые всплывашки)
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${message}`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.classList.add('show'), 10);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Обработка Enter
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                if (document.getElementById('login-form').classList.contains('active')) login();
+                else register();
+            }
+        });
+    </script>
+</body>
+</html>
